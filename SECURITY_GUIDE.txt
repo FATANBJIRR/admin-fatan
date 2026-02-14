@@ -1,0 +1,252 @@
+========================================
+PANDUAN KEAMANAN ADMIN PANEL
+========================================
+
+⚠️ PENTING! BACA DENGAN TELITI ⚠️
+
+Website ini dilengkapi dengan sistem keamanan berlapis untuk melindungi data dan transaksi. 
+Namun, keamanan juga bergantung pada konfigurasi yang benar.
+
+========================================
+1. LANGKAH PERTAMA SETELAH DEPLOY
+========================================
+
+✅ WAJIB DILAKUKAN:
+
+1. GANTI PASSWORD ADMIN DEFAULT
+   - Login dengan: username "admin" password "admin123"
+   - Langsung masuk ke Settings > Ubah Password
+   - Gunakan password kuat minimal 12 karakter
+   - Kombinasi huruf besar, kecil, angka, dan simbol
+   
+2. GENERATE JWT SECRET BARU
+   Di terminal, jalankan:
+   
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   
+   Copy hasilnya ke file .env:
+   JWT_SECRET=hasil_generate_tadi
+
+3. UPDATE .ENV FILE
+   Pastikan semua credential production sudah benar:
+   - TRIPAY_API_KEY
+   - TRIPAY_PRIVATE_KEY
+   - TRIPAY_MERCHANT_CODE
+   - JWT_SECRET (baru di-generate)
+
+========================================
+2. FITUR KEAMANAN YANG SUDAH ADA
+========================================
+
+✅ Password Hashing (bcryptjs)
+   - Password disimpan dalam bentuk hash
+   - Tidak bisa di-decrypt kembali
+   - Aman dari database leak
+
+✅ JWT Authentication
+   - Token expire dalam 24 jam
+   - Harus login ulang setelah expire
+   - Token disimpan di localStorage browser
+
+✅ Rate Limiting
+   - Max 100 request per 15 menit per IP
+   - Max 5 login attempt per 15 menit
+   - Proteksi dari brute force attack
+
+✅ Helmet.js Security Headers
+   - XSS Protection
+   - Content Security Policy
+   - Clickjacking Protection
+   - MIME Type Sniffing Prevention
+
+✅ Input Sanitization
+   - Semua input di-sanitize dari HTML tags
+   - Proteksi dari XSS attacks
+   - SQL Injection prevention (prepared statements)
+
+✅ CORS Protection
+   - Hanya allow domain tertentu
+   - Block unauthorized cross-origin requests
+
+========================================
+3. CARA AKSES ADMIN PANEL
+========================================
+
+URL: https://yourdomain.com/admin
+
+Login Credentials (DEFAULT - HARUS DIGANTI!):
+Username: admin
+Password: admin123
+
+Setelah login:
+1. Anda akan dapat JWT token
+2. Token valid 24 jam
+3. Setiap request ke admin API butuh token ini
+
+========================================
+4. BEST PRACTICES KEAMANAN
+========================================
+
+✅ PASSWORD:
+   - Minimal 12 karakter
+   - Kombinasi huruf besar, kecil, angka, simbol
+   - Jangan gunakan password yang sama dengan service lain
+   - Ganti password setiap 3 bulan
+   - JANGAN share password ke siapapun
+
+✅ JWT SECRET:
+   - WAJIB di-generate ulang untuk production
+   - Jangan commit ke GitHub
+   - Simpan di environment variables
+   - Ganti setiap 6 bulan
+
+✅ ENVIRONMENT VARIABLES:
+   - Jangan commit file .env ke GitHub
+   - Gunakan .env.example sebagai template
+   - Set di Railway/Vercel/hosting dashboard
+   - Jangan log atau print ke console
+
+✅ HTTPS:
+   - WAJIB gunakan HTTPS di production
+   - Tripay hanya accept callback via HTTPS
+   - Railway sudah otomatis kasih SSL
+
+✅ DATABASE:
+   - Gunakan database proper (MongoDB/PostgreSQL)
+   - Jangan pakai Map() untuk production
+   - Enable database encryption
+   - Backup rutin
+
+✅ ADMIN ACCESS:
+   - Jangan login dari komputer public
+   - Gunakan VPN jika perlu
+   - Logout setelah selesai
+   - Clear browser cache di komputer umum
+
+========================================
+5. PROTEKSI DARI SERANGAN UMUM
+========================================
+
+✅ BRUTE FORCE ATTACK:
+   Proteksi: Rate limiting 5 attempts per 15 menit
+   
+✅ SQL INJECTION:
+   Proteksi: Input sanitization + prepared statements
+   
+✅ XSS (Cross-Site Scripting):
+   Proteksi: Input sanitization + Helmet CSP
+   
+✅ CSRF (Cross-Site Request Forgery):
+   Proteksi: JWT token validation
+   
+✅ DDoS ATTACK:
+   Proteksi: Rate limiting + Railway protection
+   
+✅ SESSION HIJACKING:
+   Proteksi: JWT dengan expire time + HTTPS
+
+========================================
+6. MONITORING & AUDIT
+========================================
+
+✅ Yang Harus Dipantau:
+   - Login attempts (normal/failed)
+   - Transaksi mencurigakan
+   - Discount code abuse
+   - API rate limit hits
+   - Server error logs
+
+✅ Set Up Alerts:
+   - Email notif untuk failed login
+   - Slack/Discord webhook untuk transaksi besar
+   - SMS alert untuk suspicious activity
+
+========================================
+7. BACKUP & RECOVERY
+========================================
+
+✅ BACKUP RUTIN:
+   - Database: Daily backup
+   - Environment variables: Simpan di password manager
+   - Code: Push ke private GitHub repo
+   - Admin credentials: Simpan offline encrypted
+
+✅ DISASTER RECOVERY:
+   - Siapkan admin account backup
+   - Document semua credential
+   - Test restore procedure
+   - Siapkan rollback plan
+
+========================================
+8. PRODUCTION CHECKLIST
+========================================
+
+Sebelum go-live, pastikan sudah:
+
+[ ] Ganti admin password default
+[ ] Generate JWT secret baru
+[ ] Set TRIPAY_MODE=production
+[ ] Enable HTTPS
+[ ] Set up database proper (bukan Map)
+[ ] Enable logging & monitoring
+[ ] Set up backup otomatis
+[ ] Test semua security features
+[ ] Review CORS settings
+[ ] Update callback URL di Tripay
+[ ] Test payment flow end-to-end
+
+========================================
+9. JIKA TERJADI SECURITY BREACH
+========================================
+
+Langkah Darurat:
+
+1. SEGERA:
+   - Shutdown server
+   - Ganti semua password
+   - Generate JWT secret baru
+   - Revoke semua active tokens
+
+2. INVESTIGASI:
+   - Cek server logs
+   - Cek database logs
+   - Identifikasi attack vector
+   - List affected data
+
+3. RECOVERY:
+   - Patch security hole
+   - Restore dari backup clean
+   - Deploy dengan config baru
+   - Monitor ketat 24-48 jam
+
+4. NOTIFICATION:
+   - Inform affected users
+   - Report ke authorities jika perlu
+   - Document incident
+
+========================================
+10. SUPPORT & RESOURCES
+========================================
+
+Dokumentasi:
+- Express Security: https://expressjs.com/en/advanced/best-practice-security.html
+- OWASP Top 10: https://owasp.org/www-project-top-ten/
+- JWT Best Practices: https://jwt.io/introduction
+
+Tools:
+- Snyk (Vulnerability Scanner)
+- Dependabot (Dependency Updates)
+- npm audit (Package Vulnerabilities)
+
+Contact:
+- Report bug: your-email@example.com
+- Security issues: security@example.com
+
+========================================
+
+Ingat: KEAMANAN ADALAH PROSES, BUKAN PRODUK
+
+Selalu update dependencies, monitor logs, dan stay informed 
+tentang security vulnerabilities terbaru.
+
+🔐 Stay Safe! 🔐

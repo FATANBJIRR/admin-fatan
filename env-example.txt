@@ -1,0 +1,22 @@
+# Tripay Configuration
+TRIPAY_API_KEY=your_tripay_api_key_here
+TRIPAY_PRIVATE_KEY=your_tripay_private_key_here
+TRIPAY_MERCHANT_CODE=your_merchant_code_here
+
+# Mode: 'sandbox' untuk testing, 'production' untuk live
+TRIPAY_MODE=sandbox
+
+# Server Configuration
+PORT=3000
+
+# JWT Secret Key (WAJIB DIGANTI!)
+# Generate random string: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+
+# Callback URL (untuk daftarkan di Tripay Dashboard)
+# Format: https://yourdomain.com/api/callback
+CALLBACK_URL=http://localhost:3000/api/callback
+
+# Admin Default Credentials (SEGERA GANTI SETELAH LOGIN PERTAMA!)
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=admin123

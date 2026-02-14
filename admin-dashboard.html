@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - GameTopUp</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin-style.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🎮 GameTopUp</h2>
+                <p>Admin Panel</p>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="nav-item active" data-section="dashboard">
+                    <span class="icon">📊</span>
+                    Dashboard
+                </a>
+                <a href="#transactions" class="nav-item" data-section="transactions">
+                    <span class="icon">💳</span>
+                    Transaksi
+                </a>
+                <a href="#discounts" class="nav-item" data-section="discounts">
+                    <span class="icon">🎫</span>
+                    Diskon & Voucher
+                </a>
+                <a href="#products" class="nav-item" data-section="products">
+                    <span class="icon">🎮</span>
+                    Produk
+                </a>
+                <a href="#settings" class="nav-item" data-section="settings">
+                    <span class="icon">⚙️</span>
+                    Pengaturan
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="admin-info">
+                    <span class="icon">👤</span>
+                    <span id="adminUsername">Admin</span>
+                </div>
+                <button id="logoutBtn" class="btn btn-secondary btn-block">Logout</button>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="admin-header">
+                <h1 id="pageTitle">Dashboard</h1>
+                <div class="header-actions">
+                    <span class="last-update">Last update: <span id="lastUpdate">-</span></span>
+                    <button id="refreshBtn" class="btn btn-secondary">🔄 Refresh</button>
+                </div>
+            </header>
+            
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="content-section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-info">
+                            <h3>Total Pendapatan</h3>
+                            <p class="stat-value" id="totalRevenue">Rp 0</p>
+                            <span class="stat-label">Bulan ini</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">📦</div>
+                        <div class="stat-info">
+                            <h3>Total Transaksi</h3>
+                            <p class="stat-value" id="totalTransactions">0</p>
+                            <span class="stat-label">Semua waktu</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <h3>Transaksi Berhasil</h3>
+                            <p class="stat-value" id="successTransactions">0</p>
+                            <span class="stat-label">Bulan ini</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-info">
+                            <h3>Pending</h3>
+                            <p class="stat-value" id="pendingTransactions">0</p>
+                            <span class="stat-label">Menunggu pembayaran</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="recent-transactions">
+                    <h2>Transaksi Terbaru</h2>
+                    <div id="recentTransactionsTable"></div>
+                </div>
+            </section>
+            
+            <!-- Transactions Section -->
+            <section id="transactions-section" class="content-section">
+                <div class="section-header">
+                    <h2>Daftar Transaksi</h2>
+                    <div class="filter-group">
+                        <select id="statusFilter" class="filter-select">
+                            <option value="">Semua Status</option>
+                            <option value="PAID">PAID</option>
+                            <option value="UNPAID">UNPAID</option>
+                            <option value="EXPIRED">EXPIRED</option>
+                            <option value="FAILED">FAILED</option>
+                        </select>
+                        <input type="date" id="dateFilter" class="filter-input">
+                        <button id="exportBtn" class="btn btn-secondary">📥 Export CSV</button>
+                    </div>
+                </div>
+                
+                <div class="table-container" id="transactionsTable"></div>
+            </section>
+            
+            <!-- Discounts Section -->
+            <section id="discounts-section" class="content-section">
+                <div class="section-header">
+                    <h2>Diskon & Voucher</h2>
+                    <button id="addDiscountBtn" class="btn btn-primary">+ Tambah Diskon</button>
+                </div>
+                
+                <div class="discounts-grid" id="discountsGrid"></div>
+            </section>
+            
+            <!-- Products Section -->
+            <section id="products-section" class="content-section">
+                <div class="section-header">
+                    <h2>Manajemen Produk</h2>
+                    <button id="addProductBtn" class="btn btn-primary">+ Tambah Produk</button>
+                </div>
+                
+                <div class="products-grid" id="productsGrid"></div>
+            </section>
+            
+            <!-- Settings Section -->
+            <section id="settings-section" class="content-section">
+                <h2>Pengaturan</h2>
+                
+                <div class="settings-card">
+                    <h3>Ubah Password Admin</h3>
+                    <form id="changePasswordForm">
+                        <div class="form-group">
+                            <label>Password Lama</label>
+                            <input type="password" id="oldPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password Baru</label>
+                            <input type="password" id="newPassword" required minlength="6">
+                        </div>
+                        <div class="form-group">
+                            <label>Konfirmasi Password Baru</label>
+                            <input type="password" id="confirmPassword" required minlength="6">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Ubah Password</button>
+                    </form>
+                </div>
+                
+                <div class="settings-card">
+                    <h3>Payment Gateway</h3>
+                    <form id="paymentSettingsForm">
+                        <div class="form-group">
+                            <label>Gateway</label>
+                            <select id="paymentGateway">
+                                <option value="tripay">Tripay</option>
+                                <option value="midtrans">Midtrans</option>
+                                <option value="xendit">Xendit</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>API Key</label>
+                            <input type="text" id="apiKey" placeholder="Your API Key">
+                        </div>
+                        <div class="form-group">
+                            <label>Mode</label>
+                            <select id="paymentMode">
+                                <option value="sandbox">Sandbox (Testing)</option>
+                                <option value="production">Production (Live)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Modal Add/Edit Discount -->
+    <div id="discountModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeDiscountModal">&times;</span>
+            <h2 id="discountModalTitle">Tambah Diskon</h2>
+            
+            <form id="discountForm">
+                <input type="hidden" id="discountId">
+                
+                <div class="form-group">
+                    <label>Kode Voucher</label>
+                    <input type="text" id="discountCode" required placeholder="PROMO123">
+                </div>
+                
+                <div class="form-group">
+                    <label>Tipe Diskon</label>
+                    <select id="discountType" required>
+                        <option value="percentage">Persentase (%)</option>
+                        <option value="fixed">Nominal (Rp)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Nilai Diskon</label>
+                    <input type="number" id="discountValue" required min="0" placeholder="10">
+                </div>
+                
+                <div class="form-group">
+                    <label>Minimal Pembelian (Rp)</label>
+                    <input type="number" id="minPurchase" value="0" min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label>Maksimal Diskon (Rp)</label>
+                    <input type="number" id="maxDiscount" placeholder="Optional">
+                </div>
+                
+                <div class="form-group">
+                    <label>Kuota Penggunaan</label>
+                    <input type="number" id="discountQuota" required min="1" value="100">
+                </div>
+                
+                <div class="form-group">
+                    <label>Tanggal Mulai</label>
+                    <input type="datetime-local" id="startDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Tanggal Berakhir</label>
+                    <input type="datetime-local" id="endDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="discountStatus">
+                        <option value="active">Aktif</option>
+                        <option value="inactive">Nonaktif</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">Simpan Diskon</button>
+            </form>
+        </div>
+    </div>
+    
+    <script src="admin-dashboard.js"></script>
+</body>
+</html>
